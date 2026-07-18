@@ -306,7 +306,50 @@
 .advanced-panel > div { padding: 0 18px 18px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .advanced-panel p { max-width: 760px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 
-.site-footer { min-height: 110px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(23,32,27,.18); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+.site-footer {
+  min-height: 150px;
+  padding: 26px 0 30px;
+  display: grid;
+  gap: 22px;
+  border-top: 1px solid rgba(23,32,27,.18);
+  color: var(--muted);
+}
+
+.footer-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.footer-credits {
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  border-top: 1px solid rgba(23,32,27,.1);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.footer-credits p { margin: 0; }
+.footer-credits strong { color: var(--ink); }
+.footer-credits a { color: var(--green-dark); font-weight: 800; text-underline-offset: 3px; }
+
+.repo-link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.repo-link ion-icon { font-size: 24px; }
+.repo-link span { display: grid; color: var(--ink); font: 700 12px/1.25 ui-monospace, monospace; }
+.repo-link small { color: var(--muted); font: 800 9px/1.4 ui-sans-serif, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.repo-link:hover span { color: var(--green-dark); }
 
 ion-modal { --background: var(--surface, #fffdf7); --color: var(--ink, #17201b); }
 .modal-content {
@@ -366,6 +409,8 @@ ion-modal { --background: var(--surface, #fffdf7); --color: var(--ink, #17201b);
   .recipient-share, .recipient-amount { grid-column: 2; }
   .advanced-panel > div { align-items: stretch; flex-direction: column; }
   .site-footer { min-height: 90px; gap: 18px; }
+  .footer-primary, .footer-credits { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .repo-link { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
