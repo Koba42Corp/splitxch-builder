@@ -322,3 +322,46 @@
     font-size: 24px;
   }
 }
+
+// Public product theme
+.diagram-container,
+.diagram-wrapper {
+  background: #f7f8f2;
+}
+
+.diagram-header-bar,
+.diagram-hint {
+  background: rgba(255, 253, 247, .94);
+  border-color: #d8d8cd;
+}
+
+.icon-button {
+  background: #fffdf7;
+  border-color: #d8d8cd;
+  color: #17201b;
+
+  &:hover { background: #edf1e7; border-color: #aab7a7; }
+  &:focus-visible { outline: 3px solid rgba(46, 107, 77, .2); outline-offset: 1px; }
+}
+
+.diagram-sidebar {
+  border-color: #d8d8cd;
+
+  .sidebar-header,
+  .sidebar-recipient-item { background: #f4f1e8; }
+  .sidebar-net-value,
+  .sidebar-recipient-percentage { color: #2e6b4d; }
+  .sidebar-fee-value { color: #b3652e; }
+}
+
+@media (max-width: 760px) {
+  .diagram-content-wrapper { flex-direction: column; }
+  .diagram-wrapper { min-height: 390px; }
+  .diagram-sidebar {
+    width: 100%;
+    max-height: 290px;
+    border-left: 0;
+    border-top: 1px solid #d8d8cd;
+  }
+  .diagram-hint { text-align: center; }
+}

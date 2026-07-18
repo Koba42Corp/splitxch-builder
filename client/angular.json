@@ -20,6 +20,7 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
+              "src/CNAME",
               {
                 "glob": "**/*",
                 "input": "src/assets",
@@ -36,7 +37,7 @@
           },
           "configurations": {
             "production": {
-              "baseHref": "/splitxch-builder/",
+              "baseHref": "/",
               "budgets": [
                 {
                   "type": "initial",
@@ -45,8 +46,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "8kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "16kb",
+                  "maximumError": "24kb"
                 }
               ],
               "fileReplacements": [
@@ -101,6 +102,7 @@
             "karmaConfig": "karma.conf.js",
             "inlineStyleLanguage": "scss",
             "assets": [
+              "src/CNAME",
               {
                 "glob": "**/*",
                 "input": "src/assets",

@@ -5,8 +5,8 @@ echo "Building Angular app for production..."
 cd client
 npm run build -- --configuration production
 
-echo "Copying 404.html to docs folder..."
-cp ../docs/404.html ../docs/404.html 2>/dev/null || echo "404.html already in place"
+echo "Creating the single-page application fallback..."
+cp ../docs/index.html ../docs/404.html
 
 echo "Build complete! Files are in docs/ folder at the root"
 echo "To deploy:"

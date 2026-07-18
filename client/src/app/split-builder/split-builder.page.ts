@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SplitTreeService } from '../services/split-tree.service';
 import { SplitXCHApiService } from '../services/splitxch-api.service';
 import {
@@ -12,6 +12,12 @@ import {
   FinalizationResult,
 } from '../models/split-tree.models';
 import { AlertController, LoadingController } from '@ionic/angular';
+import {
+  RecipientPresentation,
+  SplitPresentationService,
+  TreeMetrics,
+} from '../services/split-presentation.service';
+import { SplitDraftService } from '../services/split-draft.service';
 
 @Component({
   selector: 'app-split-builder',
@@ -20,6 +26,13 @@ import { AlertController, LoadingController } from '@ionic/angular';
   standalone: false,
 })
 export class SplitBuilderPage implements OnInit {
+  private readonly splitTreeService = inject(SplitTreeService);
+  private readonly splitXCHApi = inject(SplitXCHApiService);
+  private readonly alertController = inject(AlertController);
+  private readonly loadingController = inject(LoadingController);
+  private readonly presentationService = inject(SplitPresentationService);
+  private readonly draftService = inject(SplitDraftService);
+
   tree: SplitTree | null = null;
   validation: ValidationResult | null = null;
   selectedNode: SplitNode | null = null;
@@ -52,28 +65,65 @@ export class SplitBuilderPage implements OnInit {
   editingRecipient: Recipient | null = null;
   showFinalizeModal = false;
   finalizationResult: FinalizationResult | null = null;
-
-  constructor(
-    private splitTreeService: SplitTreeService,
-    private splitXCHApi: SplitXCHApiService,
-    private alertController: AlertController,
-    private loadingController: LoadingController
-  ) {}
+  exampleAmount = 10;
+  displayMode: 'percentage' | 'basisPoints' = 'percentage';
+  treeMetrics: TreeMetrics = { recipients: 0, splitNodes: 0, maxDepth: 0 };
+  recipientPresentation: RecipientPresentation[] = [];
+  allocatedBasisPoints = 0;
+  remainingBasisPoints = 10000;
 
   ngOnInit() {
     this.splitTreeService.currentTree$.subscribe((tree) => {
       this.tree = tree;
       if (tree) {
         this.validation = this.splitTreeService.validateTree(tree);
-        this.getFinalPercentages(); // Update final percentages when tree changes
+        this.getFinalPercentages();
+        this.updatePresentation();
+        this.draftService.save(tree, this.exampleAmount);
       }
     });
 
-    // Initialize with a new tree if none exists
-    if (!this.tree) {
+    const draft = this.draftService.load();
+    if (draft) {
+      this.exampleAmount = draft.exampleAmount;
+      this.splitTreeService.setCurrentTree(draft.tree);
+      this.selectedNode = draft.tree.root;
+    } else if (!this.tree) {
       this.tree = this.splitTreeService.createNewTree('Main Split');
       this.selectedNode = this.tree.root;
     }
+  }
+
+  updatePresentation(): void {
+    if (!this.tree) return;
+    this.treeMetrics = this.presentationService.getTreeMetrics(this.tree);
+    this.recipientPresentation = this.presentationService.getRecipientPresentation(
+      this.tree,
+      this.exampleAmount
+    );
+    const allocation = this.presentationService.getAllocation(this.selectedNode ?? this.tree.root);
+    this.allocatedBasisPoints = allocation.allocatedBasisPoints;
+    this.remainingBasisPoints = allocation.remainingBasisPoints;
+  }
+
+  onExampleAmountChange(): void {
+    this.exampleAmount = Math.max(0, Number(this.exampleAmount) || 0);
+    this.updatePresentation();
+    if (this.tree) this.draftService.save(this.tree, this.exampleAmount);
+  }
+
+  formatShare(basisPoints: number): string {
+    return this.displayMode === 'basisPoints'
+      ? `${basisPoints.toLocaleString()} bp`
+      : `${(basisPoints / 100).toFixed(2)}%`;
+  }
+
+  scrollToBuilder(): void {
+    document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  get allocationProgress(): number {
+    return Math.min(100, Math.max(0, this.allocatedBasisPoints / 100));
   }
 
   openNewTreeModal() {
@@ -90,10 +140,12 @@ export class SplitBuilderPage implements OnInit {
     this.tree = this.splitTreeService.createNewTree(this.newTreeName.trim());
     this.selectedNode = this.tree.root;
     this.showNewTreeModal = false;
+    this.updatePresentation();
   }
 
   selectNode(node: SplitNode) {
     this.selectedNode = node;
+    this.updatePresentation();
   }
 
   getRootNode(): SplitNode | null {
