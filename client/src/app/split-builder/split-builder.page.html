@@ -181,7 +181,7 @@
 </div>
 
 <!-- Add Recipient Modal -->
-<ion-modal [isOpen]="showAddRecipientModal" (willDismiss)="showAddRecipientModal = false" [showBackdrop]="true" [backdropDismiss]="true">
+<ion-modal cssClass="ifstt-modal" [isOpen]="showAddRecipientModal" (willDismiss)="showAddRecipientModal = false" [showBackdrop]="true" [backdropDismiss]="true">
   <ng-template>
     <div class="modal-content">
       <div class="modal-header">
@@ -249,7 +249,7 @@
 </ion-modal>
 
 <!-- New Tree Modal -->
-<ion-modal [isOpen]="showNewTreeModal" (willDismiss)="showNewTreeModal = false" [showBackdrop]="true" [backdropDismiss]="true">
+<ion-modal cssClass="ifstt-modal" [isOpen]="showNewTreeModal" (willDismiss)="showNewTreeModal = false" [showBackdrop]="true" [backdropDismiss]="true">
   <ng-template>
     <div class="modal-content">
       <div class="modal-header">
@@ -271,7 +271,7 @@
 </ion-modal>
 
 <!-- Add Nested Split Modal -->
-<ion-modal [isOpen]="showAddNestedSplitModal" (willDismiss)="showAddNestedSplitModal = false" [showBackdrop]="true" [backdropDismiss]="true">
+<ion-modal cssClass="ifstt-modal" [isOpen]="showAddNestedSplitModal" (willDismiss)="showAddNestedSplitModal = false" [showBackdrop]="true" [backdropDismiss]="true">
   <ng-template>
     <div class="modal-content">
       <div class="modal-header">
@@ -298,7 +298,7 @@
 </ion-modal>
 
 <!-- Edit Recipient Modal -->
-<ion-modal [isOpen]="showEditRecipientModal" (willDismiss)="showEditRecipientModal = false" [showBackdrop]="true" [backdropDismiss]="true">
+<ion-modal cssClass="ifstt-modal" [isOpen]="showEditRecipientModal" (willDismiss)="showEditRecipientModal = false" [showBackdrop]="true" [backdropDismiss]="true">
   <ng-template>
     <div class="modal-content" *ngIf="editingRecipient">
       <div class="modal-header">
@@ -329,7 +329,7 @@
 </ion-modal>
 
 <!-- Finalization Success Modal -->
-<ion-modal [isOpen]="showFinalizeModal" (willDismiss)="showFinalizeModal = false" [showBackdrop]="true" [backdropDismiss]="true">
+<ion-modal cssClass="ifstt-modal" [isOpen]="showFinalizeModal" (willDismiss)="showFinalizeModal = false" [showBackdrop]="true" [backdropDismiss]="true">
   <ng-template>
     <div class="modal-content" *ngIf="finalizationResult && finalizationResult.success && tree">
       <div class="modal-header">
@@ -379,7 +379,7 @@
 </ion-modal>
 
 <!-- Export Modal -->
-<ion-modal [isOpen]="showExportModal" (willDismiss)="showExportModal = false" [showBackdrop]="true" [backdropDismiss]="true">
+<ion-modal cssClass="ifstt-modal" [isOpen]="showExportModal" (willDismiss)="showExportModal = false" [showBackdrop]="true" [backdropDismiss]="true">
   <ng-template>
     <div class="modal-content" *ngIf="exportMapping">
       <div class="modal-header">

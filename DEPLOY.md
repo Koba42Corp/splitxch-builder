@@ -1,68 +1,60 @@
-# GitHub Pages Deployment Instructions
+# IFSTT Production Deployment
 
-## Current Configuration
+## Production topology
 
-- **Repository**: `Koba42Corp/splitxch-builder`
-- **Base Href**: `/` (the custom domain serves the app from its root)
-- **Build Output**: root `docs/` folder (configured in `angular.json`)
-- **GitHub Pages Source**: `docs/` folder from `main` branch
+`https://ifstt.koba42.com` is served from the Lenovo host:
 
-## Deployment Steps
+```text
+Cloudflare → Coolify Traefik → ifstt-static (nginx) → repository docs/
+```
 
-1. **Build the application for production**:
-   ```bash
-   cd client
-   npm run build -- --configuration production
-   ```
+GitHub remains the source of truth, but GitHub Pages is not the production origin.
 
-   This will output files to the `docs/` folder at the root of the repository.
+## Build and deploy
 
-2. **Verify the build output**:
-   ```bash
-   # Check that index.html has the correct base href
-   grep "base href" docs/index.html
-   # Should show: <base href="/">
+From the repository root:
 
-   # Verify key files exist
-   ls -la docs/index.html docs/runtime.* docs/main.* docs/polyfills.* docs/styles.*
-   ```
+```bash
+./deploy-gh-pages.sh
+docker compose -f deploy/docker-compose.yml up -d --force-recreate
+```
 
-3. **Commit and push**:
-   ```bash
-   git add docs/
-   git commit -m "Deploy to GitHub Pages"
-   git push origin main
-   ```
+The build script:
 
-4. **Configure GitHub Pages** (if not already done):
-   - Go to repository Settings → Pages
-   - Source: Deploy from a branch
-   - Branch: `main` / `/docs`
-   - Save
+1. builds the Angular/Ionic client in production mode;
+2. writes the static bundle to `docs/`;
+3. copies `docs/index.html` to `docs/404.html` for compatibility with static fallback hosts.
 
-5. **Wait for deployment**:
-   - GitHub Pages typically takes 1-2 minutes to build
-   - Check Actions tab for deployment status
+The nginx configuration in `deploy/ifstt-nginx.conf` serves `index.html` for unknown paths so Angular routes continue to work after a browser refresh.
 
 ## Verification
 
-After deployment, verify:
-- Application loads at: `https://ifstt.koba42.com/`
-- All assets load correctly (no 404 errors in console)
-- Angular routing works (navigate between pages)
-- Favicon displays correctly
+```bash
+# Container and nginx configuration
+docker compose -f deploy/docker-compose.yml ps
+docker exec ifstt-static nginx -t
 
-## Troubleshooting
+# Root and direct SPA route must both return 200
+curl -I https://ifstt.koba42.com/
+curl -I https://ifstt.koba42.com/split-builder
+```
 
-If you see 404 errors:
-1. Verify files are in the `docs/` folder
-2. Check that `base href` in `docs/index.html` is `/`
-3. Ensure GitHub Pages is configured to serve from `/docs` folder
-4. Clear browser cache and try again
-5. Check GitHub Actions for deployment errors
+Browser checks:
 
-## Custom Domain
+- open `https://ifstt.koba42.com/split-builder` directly;
+- refresh the page and confirm the app remains loaded;
+- open an edit modal and confirm its panel is opaque;
+- confirm the browser console has no JavaScript errors.
 
-The production site uses `ifstt.koba42.com` at the domain root. Keep the
-production base href set to `/` and preserve `docs/CNAME` during every build.
+## Build configuration
 
+- Angular output: root `docs/` directory
+- Base href: `/`
+- Custom-domain metadata: `client/src/CNAME` → `docs/CNAME`
+- SPA fallback: nginx `try_files $uri $uri/ /index.html`
+- Production container: `ifstt-static`
+- Docker network: external `coolify`
+
+## Repository release
+
+Commit source and generated `docs/` artifacts together. Keep unrelated local files, including a root-level untracked `package-lock.json`, out of IFSTT release commits.

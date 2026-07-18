@@ -45,3 +45,23 @@ html, body {
 button, input {
   font: inherit;
 }
+
+/* Ionic moves overlays outside the page component, so page-scoped theme
+ * variables do not inherit into modal hosts. Keep modal surfaces explicit. */
+ion-modal.ifstt-modal {
+  --ink: #17201b;
+  --muted: #647067;
+  --surface: #fffdf7;
+  --line: #d8d8cd;
+  --green: #2e6b4d;
+  --green-dark: #1d4b36;
+  --background: #fffdf7;
+  --color: #17201b;
+  --backdrop-opacity: 0.52;
+  --border-radius: 14px;
+  --box-shadow: 0 28px 80px rgba(23, 32, 27, 0.28);
+}
+
+ion-modal.ifstt-modal::part(content) {
+  background: #fffdf7;
+}
