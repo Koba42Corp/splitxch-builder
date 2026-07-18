@@ -48,42 +48,32 @@ export class SplitPresentationService {
   }
 
   getRecipientPresentation(tree: SplitTree, exampleAmount: number): RecipientPresentation[] {
-    const rows = new Map<string, RecipientPresentation>();
+    const rows: RecipientPresentation[] = [];
     const safeAmount = Number.isFinite(exampleAmount) && exampleAmount > 0 ? exampleAmount : 0;
 
     const visit = (node: SplitNode, incomingShare: number): void => {
       const nodeShare = incomingShare * (node.basisPoints / BasisPointsUtils.MAX_BASIS_POINTS);
       const feeRate = node.isSplitXCH
-        ? (node.feeBasisPoints ?? BasisPointsUtils.SPLITXCH_FEE_BASIS_POINTS) / BasisPointsUtils.MAX_BASIS_POINTS
+        ? BasisPointsUtils.SPLITXCH_FEE_BASIS_POINTS / BasisPointsUtils.MAX_BASIS_POINTS
         : 0;
       const distributableShare = nodeShare * (1 - feeRate);
 
       node.recipients?.forEach((recipient) => {
         const effectiveShare = distributableShare * (recipient.basisPoints / BasisPointsUtils.MAX_BASIS_POINTS);
-        const key = recipient.address.toLowerCase();
-        const existing = rows.get(key);
-        const percentage = this.round(effectiveShare * 100, 4);
-        const amount = this.round(safeAmount * effectiveShare, 6);
-
-        if (existing) {
-          existing.percentage = this.round(existing.percentage + percentage, 4);
-          existing.amount = this.round(existing.amount + amount, 6);
-        } else {
-          rows.set(key, {
-            name: recipient.name,
-            address: recipient.address,
-            addressLabel: this.getAddressLabel(recipient.address),
-            percentage,
-            amount,
-          });
-        }
+        rows.push({
+          name: recipient.name,
+          address: recipient.address,
+          addressLabel: this.getAddressLabel(recipient.address),
+          percentage: this.round(effectiveShare * 100, 4),
+          amount: this.round(safeAmount * effectiveShare, 6),
+        });
       });
 
       node.children?.forEach((child) => visit(child, distributableShare));
     };
 
     visit(tree.root, 1);
-    return Array.from(rows.values()).sort((a, b) => b.percentage - a.percentage);
+    return rows.sort((a, b) => b.percentage - a.percentage);
   }
 
   private getAddressLabel(address: string): string {

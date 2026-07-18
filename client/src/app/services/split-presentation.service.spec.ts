@@ -49,13 +49,25 @@ describe('SplitPresentationService', () => {
   it('calculates effective recipient amounts after fees at each split', () => {
     const rows = service.getRecipientPresentation(tree, 10);
     expect(rows.length).toBe(2);
-    expect(rows[0]).toEqual(jasmine.objectContaining({ name: 'Artist', address: 'xch1artist', percentage: 59.85, amount: 5.985 }));
-    expect(rows[1]).toEqual(jasmine.objectContaining({ name: 'Producer', address: 'xch1producer', percentage: 39.8003, amount: 3.980025 }));
+    expect(rows[0]).toEqual(jasmine.objectContaining({ name: 'Artist', address: 'xch1artist', percentage: 59.1, amount: 5.91 }));
+    expect(rows[1]).toEqual(jasmine.objectContaining({ name: 'Producer', address: 'xch1producer', percentage: 38.809, amount: 3.8809 }));
   });
 
   it('uses a clear draft label for placeholder wallet addresses', () => {
     tree.root.recipients![0].address = 'xch1...';
     const rows = service.getRecipientPresentation(tree, 10);
     expect(rows[0].addressLabel).toBe('Wallet address needed');
+  });
+
+  it('keeps recipients separate when draft wallet placeholders match', () => {
+    tree.root.children = [];
+    tree.root.recipients = [
+      { id: 'one', name: 'One', address: 'xch1...', addressType: AddressType.FIXED_WALLET, basisPoints: 5000 },
+      { id: 'two', name: 'Two', address: 'xch1...', addressType: AddressType.FIXED_WALLET, basisPoints: 5000 },
+    ];
+    const rows = service.getRecipientPresentation(tree, 10);
+    expect(rows.map((row) => row.name)).toEqual(['One', 'Two']);
+    expect(rows[0].percentage).toBe(49.25);
+    expect(rows[1].percentage).toBe(49.25);
   });
 });

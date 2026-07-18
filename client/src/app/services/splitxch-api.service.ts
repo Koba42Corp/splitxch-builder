@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
+import { BasisPointsUtils } from '../models/split-tree.models';
 
 export interface SplitXCHRecipient {
   name: string;
@@ -52,7 +53,7 @@ export class SplitXCHApiService {
 
     // The API adds a 150 bps fee (1.5%), so recipient points should be 9850/10000 = 0.985 of total
     // Scale recipient points proportionally so recipient_points + 150 fee = 10,000
-    const apiFeeBasisPoints = 150; // API fee from documentation example
+    const apiFeeBasisPoints = BasisPointsUtils.SPLITXCH_FEE_BASIS_POINTS;
     const targetTotal = 10000 - apiFeeBasisPoints; // 9850
 
     // Scale all points proportionally, then adjust the last recipient to ensure exact total

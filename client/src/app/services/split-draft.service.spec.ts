@@ -36,6 +36,14 @@ describe('SplitDraftService', () => {
     expect(service.load()).toBeNull();
   });
 
+  it('rejects a structurally invalid persisted tree', () => {
+    localStorage.setItem(service.storageKey, JSON.stringify({
+      tree: { root: { id: 42, name: null, basisPoints: 'all', recipients: {}, children: [] } },
+      exampleAmount: 10,
+    }));
+    expect(service.load()).toBeNull();
+  });
+
   it('clears the saved draft', () => {
     service.save(tree, 10);
     service.clear();

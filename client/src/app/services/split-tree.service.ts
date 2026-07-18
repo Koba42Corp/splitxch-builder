@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { bech32m } from '@scure/base';
 import {
   SplitTree,
   SplitNode,
@@ -40,7 +41,7 @@ export class SplitTreeService {
    */
   /**
    * Calculate fee and net basis points for a SplitXCH node
-   * Note: The fee is stored as a constant (25 bps = 0.25%), but the actual fee amount
+   * Note: The fee is stored as a constant (150 bps = 1.5%), but the actual fee amount
    * is calculated proportionally based on the amount flowing through the node
    * (which is done in calculateFinalBasisPoints)
    */
@@ -48,11 +49,10 @@ export class SplitTreeService {
     if (!node.isSplitXCH) {
       return { feeBasisPoints: 0, netBasisPoints: node.basisPoints };
     }
-    
-    // SplitXCH charges 25 bps (0.25%) fee per split
-    // This is the fee rate, not the absolute fee amount
+
+    // SplitXCH charges 150 bps (1.5%) per split.
     const feeBasisPoints = BasisPointsUtils.SPLITXCH_FEE_BASIS_POINTS;
-    // Calculate net as percentage of gross (99.75% after 0.25% fee)
+    // Calculate net as percentage of gross (98.5% after the fee).
     // This is used for display purposes; actual fee calculation happens in calculateFinalBasisPoints
     const netBasisPoints = Math.round((node.basisPoints * (BasisPointsUtils.MAX_BASIS_POINTS - feeBasisPoints)) / BasisPointsUtils.MAX_BASIS_POINTS);
     
@@ -436,6 +436,8 @@ export class SplitTreeService {
           const isEmptyOrPlaceholder = !address || address === '' || address === 'xch1...';
           if (r.addressType === AddressType.FIXED_WALLET && isEmptyOrPlaceholder) {
             errors.push(`Missing address for recipient ${r.name} in ${nodePath}`);
+          } else if (r.addressType === AddressType.FIXED_WALLET && !this.isValidXchAddress(address)) {
+            errors.push(`Invalid XCH address for recipient ${r.name} in ${nodePath}`);
           }
         });
       }
@@ -485,6 +487,16 @@ export class SplitTreeService {
       errors,
       warnings,
     };
+  }
+
+  private isValidXchAddress(address: string): boolean {
+    if (!address.startsWith('xch1')) return false;
+    try {
+      const decoded = bech32m.decode(address as `${string}1${string}`, 90);
+      return decoded.prefix === 'xch' && bech32m.fromWords(decoded.words).length === 32;
+    } catch {
+      return false;
+    }
   }
 
   /**
