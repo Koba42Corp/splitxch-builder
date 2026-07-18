@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface SplitXCHRecipient {
@@ -34,8 +32,6 @@ export interface ComputeStatusResponse {
 })
 export class SplitXCHApiService {
   private apiUrl = environment.splitXCHApiUrl;
-  
-  constructor(private http: HttpClient) {}
 
   /**
    * Create a split using the SplitXCH API

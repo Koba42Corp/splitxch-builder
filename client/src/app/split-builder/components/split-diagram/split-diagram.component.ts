@@ -11,6 +11,7 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   OnDestroy,
+  inject,
 } from '@angular/core';
 import * as go from 'gojs';
 import { SplitTree, SplitNode, Recipient, BasisPointsUtils, AddressType } from '../../../models/split-tree.models';
@@ -24,6 +25,9 @@ import { Subscription } from 'rxjs';
   standalone: false,
 })
 export class SplitDiagramComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+  private readonly splitTreeService = inject(SplitTreeService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   @Input() tree: SplitTree | null = null;
   @Input() selectedNode: SplitNode | null = null;
   @Output() nodeSelected = new EventEmitter<SplitNode>();
@@ -49,10 +53,6 @@ export class SplitDiagramComponent implements OnInit, OnChanges, AfterViewInit, 
   private treeSubscription?: Subscription;
   isDraggingOverDelete = false;
 
-  constructor(
-    private splitTreeService: SplitTreeService,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   ngOnInit() {
     // Subscribe to tree changes directly from the service

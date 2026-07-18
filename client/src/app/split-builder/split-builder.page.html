@@ -1,65 +1,183 @@
 <ion-content [fullscreen]="true" class="split-builder-container">
-<div class="split-builder-wrapper">
-  <!-- Header Section -->
-  <div class="header-section">
-    <div class="header-content">
-      <h1 class="page-title">IFSTT</h1>
+<div class="site-shell">
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="IFSTT home">
+      <span class="brand-mark" aria-hidden="true">IF</span>
+      <span>
+        <strong>IFSTT</strong>
+        <small>IF Split Then That</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <span class="privacy-note"><ion-icon name="lock-closed-outline"></ion-icon> Drafts stay on this device</span>
+      <button class="button button-quiet" type="button" (click)="openNewTreeModal()">New split</button>
     </div>
-  </div>
+  </header>
 
-  <!-- Main Content -->
-  <div class="main-content">
-    <!-- Status Banner -->
-    <div class="status-banner" [class.success]="validation.valid" [class.error]="validation && !validation.valid && validation.errors.length > 0" *ngIf="validation">
-      <div class="status-content">
-        <ion-icon [name]="validation.valid ? 'checkmark-circle' : 'alert-circle'" class="status-icon"></ion-icon>
-        <div class="status-text">
-          <div *ngIf="validation.valid">✓ Split configuration is valid and ready</div>
-          <div *ngIf="!validation.valid && validation.errors.length > 0">
-            {{ validation.errors[0] }}
-          </div>
-          <div *ngIf="validation.warnings.length > 0" style="margin-top: 8px; font-size: 14px; opacity: 0.9;">
-            {{ validation.warnings[0] }}
-          </div>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> Public Chia split calculator</div>
+        <h1 id="hero-title">Turn one payment into a clear, defensible split.</h1>
+        <p class="hero-lead">Model collaborators, royalties, treasuries, and nested SplitXCH distributions. See every percentage, fee, and effective payout before creating anything on-chain.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" type="button" (click)="scrollToBuilder()">
+            Build your split <ion-icon name="arrow-down-outline"></ion-icon>
+          </button>
+          <button class="button button-secondary" type="button" (click)="exportToJSON()">
+            Download blueprint <ion-icon name="download-outline"></ion-icon>
+          </button>
+        </div>
+        <div class="trust-row" aria-label="Product assurances">
+          <span><ion-icon name="checkmark-circle"></ion-icon> No account</span>
+          <span><ion-icon name="checkmark-circle"></ion-icon> Local drafts</span>
+          <span><ion-icon name="checkmark-circle"></ion-icon> Basis-point precision</span>
         </div>
       </div>
-    </div>
 
-    <!-- Diagram Section -->
-    <div class="diagram-section" *ngIf="tree">
-      <div class="diagram-container">
-        <app-split-diagram
-          [tree]="tree"
-          [selectedNode]="selectedNode"
-          [showFinalizeButton]="!isFinalized() && hasPlaceholders()"
-          (nodeSelected)="selectNode($event)"
-          (nodeDoubleClicked)="selectNode($event)"
-          (addRecipient)="openAddRecipientModal($event)"
-          (addNestedSplit)="openAddNestedSplitModal($event)"
-          (nodeDeleted)="handleNodeDeleted($event)"
-          (nodeRenamed)="handleNodeRenamed($event)"
-          (removeRecipient)="removeRecipient($event.node, $event.recipientId)"
-          (removeNestedSplit)="removeNestedSplit($event)"
-          (editRecipient)="editRecipient($event.node, $event.recipient)"
-          (createNewTree)="openNewTreeModal()"
-          (exportToJSON)="exportToJSON()"
-          (exportToSplitXCH)="exportToSplitXCH()"
-          (finalizeBlueprint)="finalizeBlueprint()"
-        ></app-split-diagram>
+      <aside class="hero-proof" aria-label="Current split overview">
+        <div class="proof-label">Live blueprint</div>
+        <div class="proof-total">{{ exampleAmount | number:'1.0-6' }} <span>XCH</span></div>
+        <div class="proof-rule"></div>
+        <div class="proof-grid">
+          <div><strong>{{ treeMetrics.recipients }}</strong><span>Recipients</span></div>
+          <div><strong>{{ treeMetrics.splitNodes }}</strong><span>Split nodes</span></div>
+          <div><strong>{{ treeMetrics.maxDepth }}</strong><span>Levels</span></div>
+        </div>
+        <div class="proof-status" [class.ready]="validation?.valid">
+          <span class="status-dot"></span>
+          {{ validation?.valid ? 'Blueprint ready' : 'Draft in progress' }}
+        </div>
+      </aside>
+    </section>
+
+    <section id="builder" class="builder-section" aria-labelledby="builder-title">
+      <div class="section-heading">
+        <div>
+          <div class="section-index">01 / MODEL</div>
+          <h2 id="builder-title">Design the distribution</h2>
+          <p>Select a split node, add recipients, and allocate exactly 100%.</p>
+        </div>
+        <div class="calculator-controls">
+          <label for="example-amount">Example payment</label>
+          <div class="amount-field">
+            <input id="example-amount" type="number" min="0" step="0.000001" [(ngModel)]="exampleAmount" (ngModelChange)="onExampleAmountChange()" aria-describedby="amount-help">
+            <span>XCH</span>
+          </div>
+          <small id="amount-help">For presentation only. No funds move.</small>
+        </div>
       </div>
-    </div>
 
-    <!-- Empty State -->
-    <div class="empty-state" *ngIf="!tree">
-      <ion-icon name="git-network-outline" class="empty-state-icon"></ion-icon>
-      <p class="empty-state-text">No split tree created yet</p>
-      <button class="primary-button" (click)="openNewTreeModal()" style="margin-top: 24px; max-width: 200px; margin-left: auto; margin-right: auto;">
-        <ion-icon name="add-outline"></ion-icon>
-        Create Split Tree
-      </button>
-    </div>
+      <div class="allocation-card" *ngIf="tree">
+        <div class="allocation-copy">
+          <span>{{ selectedNode?.name || tree.root.name }}</span>
+          <strong>{{ formatShare(allocatedBasisPoints) }} allocated</strong>
+        </div>
+        <div class="allocation-track" role="progressbar" [attr.aria-valuenow]="allocationProgress" aria-valuemin="0" aria-valuemax="100">
+          <div class="allocation-fill" [style.width.%]="allocationProgress" [class.over]="remainingBasisPoints < 0"></div>
+        </div>
+        <div class="allocation-remaining" [class.error]="remainingBasisPoints < 0">
+          {{ remainingBasisPoints === 0 ? 'Balanced' : formatShare(remainingBasisPoints < 0 ? -remainingBasisPoints : remainingBasisPoints) + (remainingBasisPoints < 0 ? ' over' : ' remaining') }}
+        </div>
+      </div>
 
-  </div>
+      <div class="status-banner" [class.success]="validation.valid" [class.error]="!validation.valid && validation.errors.length > 0" *ngIf="validation">
+        <ion-icon [name]="validation.valid ? 'checkmark-circle' : 'information-circle-outline'" class="status-icon"></ion-icon>
+        <div class="status-text">
+          <strong>{{ validation.valid ? 'All checks passed' : 'Keep refining this split' }}</strong>
+          <span>{{ validation.valid ? 'Percentages are balanced and wallet fields are complete.' : (validation.errors[0] || validation.warnings[0]) }}</span>
+        </div>
+      </div>
+
+      <div class="diagram-section" *ngIf="tree">
+        <div class="diagram-container">
+          <app-split-diagram
+            [tree]="tree"
+            [selectedNode]="selectedNode"
+            [showFinalizeButton]="!isFinalized() && hasPlaceholders()"
+            (nodeSelected)="selectNode($event)"
+            (nodeDoubleClicked)="selectNode($event)"
+            (addRecipient)="openAddRecipientModal($event)"
+            (addNestedSplit)="openAddNestedSplitModal($event)"
+            (nodeDeleted)="handleNodeDeleted($event)"
+            (nodeRenamed)="handleNodeRenamed($event)"
+            (removeRecipient)="removeRecipient($event.node, $event.recipientId)"
+            (removeNestedSplit)="removeNestedSplit($event)"
+            (editRecipient)="editRecipient($event.node, $event.recipient)"
+            (createNewTree)="openNewTreeModal()"
+            (exportToJSON)="exportToJSON()"
+            (exportToSplitXCH)="exportToSplitXCH()"
+            (finalizeBlueprint)="finalizeBlueprint()"
+          ></app-split-diagram>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-title" *ngIf="tree">
+      <div class="section-heading results-heading">
+        <div>
+          <div class="section-index">02 / PRESENT</div>
+          <h2 id="results-title">Effective distribution</h2>
+          <p>Estimated outcomes include the 0.25% SplitXCH fee at each split node.</p>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Display unit">
+          <button type="button" [class.active]="displayMode === 'percentage'" (click)="displayMode = 'percentage'">Percent</button>
+          <button type="button" [class.active]="displayMode === 'basisPoints'" (click)="displayMode = 'basisPoints'">Basis points</button>
+        </div>
+      </div>
+
+      <div class="distribution-list">
+        <article class="distribution-row" *ngFor="let row of recipientPresentation; let i = index">
+          <span class="recipient-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <div class="recipient-identity">
+            <strong>{{ row.name }}</strong>
+            <span>{{ row.addressLabel }}</span>
+          </div>
+          <div class="recipient-share">
+            <strong>{{ displayMode === 'percentage' ? (row.percentage | number:'1.2-4') + '%' : (row.percentage * 100 | number:'1.0-0') + ' bp' }}</strong>
+            <span>effective share</span>
+          </div>
+          <div class="recipient-amount">
+            <strong>{{ row.amount | number:'1.0-6' }}</strong>
+            <span>XCH example</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="release-actions">
+        <div>
+          <strong>Your calculation is private by default.</strong>
+          <span>Download a portable JSON blueprint. Creating split addresses is a separate advanced action.</span>
+        </div>
+        <div class="release-buttons">
+          <button class="button button-secondary" type="button" (click)="exportToJSON()"><ion-icon name="download-outline"></ion-icon> Blueprint</button>
+          <button class="button button-primary" type="button" (click)="exportToSplitXCH()" [disabled]="!validation?.valid"><ion-icon name="code-slash-outline"></ion-icon> SplitXCH mapping</button>
+        </div>
+      </div>
+
+      <details class="advanced-panel">
+        <summary>Advanced: create SplitXCH addresses</summary>
+        <div>
+          <p>This sends the validated blueprint to the configured SplitXCH service. Review every wallet and percentage first. IFSTT never asks for private keys.</p>
+          <button class="button button-danger" type="button" (click)="finalizeBlueprint()" [disabled]="!validation?.valid || isFinalized()">
+            {{ isFinalized() ? 'Addresses created' : 'Create split addresses' }}
+          </button>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>IFSTT by Koba42</span>
+    <span>Plan clearly. Split precisely.</span>
+  </footer>
+</div>
+
+<!-- Empty State -->
+<div class="empty-state" *ngIf="!tree">
+  <ion-icon name="git-network-outline" class="empty-state-icon"></ion-icon>
+  <p class="empty-state-text">No split tree created yet</p>
+  <button class="primary-button" (click)="openNewTreeModal()">Create Split Tree</button>
 </div>
 
 <!-- Add Recipient Modal -->

@@ -2,23 +2,23 @@
   <!-- Toolbar and FAB above diagram -->
   <div class="diagram-header-bar">
     <div class="diagram-toolbar">
-      <button class="icon-button" (click)="zoomToFit()" title="Fit">
+      <button class="icon-button" (click)="zoomToFit()" title="Fit diagram" aria-label="Fit diagram to view">
         <ion-icon name="expand"></ion-icon>
       </button>
-      <button class="icon-button" (click)="resetZoom()" title="Reset">
+      <button class="icon-button" (click)="resetZoom()" title="Reset zoom" aria-label="Reset diagram zoom">
         <ion-icon name="resize"></ion-icon>
       </button>
       <!-- Header action buttons moved here -->
-      <button class="icon-button" (click)="createNewTree.emit()" title="New Split">
+      <button class="icon-button" (click)="createNewTree.emit()" title="New split" aria-label="Create a new split">
         <ion-icon name="add-outline"></ion-icon>
       </button>
-      <button class="icon-button" (click)="exportToJSON.emit()" title="Export">
+      <button class="icon-button" (click)="exportToJSON.emit()" title="Download blueprint" aria-label="Download JSON blueprint">
         <ion-icon name="download-outline"></ion-icon>
       </button>
-      <button class="icon-button" (click)="exportToSplitXCH.emit()" title="Export SplitXCH">
+      <button class="icon-button" (click)="exportToSplitXCH.emit()" title="View SplitXCH mapping" aria-label="View SplitXCH mapping">
         <ion-icon name="code-outline"></ion-icon>
       </button>
-      <button class="icon-button" (click)="finalizeBlueprint.emit()" title="Finalize Blueprint" *ngIf="showFinalizeButton">
+      <button class="icon-button" (click)="finalizeBlueprint.emit()" title="Create split addresses" aria-label="Create SplitXCH addresses" *ngIf="showFinalizeButton">
         <ion-icon name="checkmark-done-outline"></ion-icon>
       </button>
     </div>
@@ -107,7 +107,7 @@
   </div>
   <div class="diagram-hint">
     <ion-icon name="information-circle"></ion-icon>
-    <span>Click node name to edit • Right-click for menu • Drag to delete area to remove</span>
+    <span>Select a node to edit its recipients • Right-click for more actions</span>
   </div>
 </div>
 
