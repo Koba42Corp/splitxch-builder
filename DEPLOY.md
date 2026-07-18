@@ -3,8 +3,8 @@
 ## Current Configuration
 
 - **Repository**: `Koba42Corp/splitxch-builder`
-- **Base Href**: `/splitxch-builder/` (configured in `angular.json`)
-- **Build Output**: `docs/` folder (configured in `angular.json`)
+- **Base Href**: `/` (the custom domain serves the app from its root)
+- **Build Output**: root `docs/` folder (configured in `angular.json`)
 - **GitHub Pages Source**: `docs/` folder from `main` branch
 
 ## Deployment Steps
@@ -14,15 +14,15 @@
    cd client
    npm run build -- --configuration production
    ```
-   
+
    This will output files to the `docs/` folder at the root of the repository.
 
 2. **Verify the build output**:
    ```bash
    # Check that index.html has the correct base href
    grep "base href" docs/index.html
-   # Should show: <base href="/splitxch-builder/">
-   
+   # Should show: <base href="/">
+
    # Verify key files exist
    ls -la docs/index.html docs/runtime.* docs/main.* docs/polyfills.* docs/styles.*
    ```
